@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Setup test
-        run: curl -sL https://github.com/gorse-io/gorse/raw/refs/heads/master/client/setup-test.sh | bash -s -- 0.6.0-alpha.2
+        run: curl -sL https://github.com/gorse-io/gorse/raw/refs/heads/master/client/setup-test.sh | bash -s -- nightly
       - name: Build
         run: cargo build --verbose
       - name: Run tests
