@@ -184,13 +184,8 @@ impl Gorse {
             .await
     }
 
-    pub async fn update_user(&self, user_id: &str, patch: &UserPatch) -> Result<RowAffected> {
-        self.update_user_with_merge_labels(user_id, patch, false)
-            .await
-    }
-
     /// When merging labels, nested nulls remove keys and omitted keys are preserved.
-    pub async fn update_user_with_merge_labels(
+    pub async fn update_user(
         &self,
         user_id: &str,
         patch: &UserPatch,
@@ -223,13 +218,8 @@ impl Gorse {
             .await
     }
 
-    pub async fn update_item(&self, item_id: &str, patch: &ItemPatch) -> Result<RowAffected> {
-        self.update_item_with_merge_labels(item_id, patch, false)
-            .await
-    }
-
     /// When merging labels, nested nulls remove keys and omitted keys are preserved.
-    pub async fn update_item_with_merge_labels(
+    pub async fn update_item(
         &self,
         item_id: &str,
         patch: &ItemPatch,
@@ -400,16 +390,14 @@ mod tests {
             labels: Some(json!({"profile": {"keep": "yes", "obsolete": "old"}})),
             comment: Some("updated".into()),
         };
-        let result = client.update_user("2000", &patch).await?;
+        let result = client.update_user("2000", &patch, false).await?;
         assert_eq!(result.row_affected, 1);
         let updated = client.get_user("2000").await?;
         assert_eq!(updated.comment, "updated");
         assert_eq!(Some(updated.labels), patch.labels);
 
         patch.labels = Some(json!({"profile": {"obsolete": null, "new": "value"}}));
-        client
-            .update_user_with_merge_labels("2000", &patch, true)
-            .await?;
+        client.update_user("2000", &patch, true).await?;
         assert_eq!(
             client.get_user("2000").await?.labels,
             json!({"profile": {"keep": "yes", "new": "value"}})
@@ -451,16 +439,14 @@ mod tests {
             comment: Some("updated".into()),
             ..Default::default()
         };
-        let result = client.update_item("2000", &patch).await?;
+        let result = client.update_item("2000", &patch, false).await?;
         assert_eq!(result.row_affected, 1);
         let updated = client.get_item("2000").await?;
         assert_eq!(updated.comment, "updated");
         assert_eq!(Some(updated.labels), patch.labels);
 
         patch.labels = Some(json!({"profile": {"obsolete": null, "new": "value"}}));
-        client
-            .update_item_with_merge_labels("2000", &patch, true)
-            .await?;
+        client.update_item("2000", &patch, true).await?;
         assert_eq!(
             client.get_item("2000").await?.labels,
             json!({"profile": {"keep": "yes", "new": "value"}})
@@ -645,12 +631,8 @@ pub mod blocking {
             self.request(Method::POST, format!("{}api/user", self.entry_point), user)
         }
 
-        pub fn update_user(&self, user_id: &str, patch: &UserPatch) -> Result<RowAffected> {
-            self.update_user_with_merge_labels(user_id, patch, false)
-        }
-
         /// When merging labels, nested nulls remove keys and omitted keys are preserved.
-        pub fn update_user_with_merge_labels(
+        pub fn update_user(
             &self,
             user_id: &str,
             patch: &UserPatch,
@@ -680,12 +662,8 @@ pub mod blocking {
             self.request(Method::POST, format!("{}api/item", self.entry_point), item)
         }
 
-        pub fn update_item(&self, item_id: &str, patch: &ItemPatch) -> Result<RowAffected> {
-            self.update_item_with_merge_labels(item_id, patch, false)
-        }
-
         /// When merging labels, nested nulls remove keys and omitted keys are preserved.
-        pub fn update_item_with_merge_labels(
+        pub fn update_item(
             &self,
             item_id: &str,
             patch: &ItemPatch,
@@ -843,14 +821,14 @@ pub mod blocking {
                 labels: Some(json!({"profile": {"keep": "yes", "obsolete": "old"}})),
                 comment: Some("updated".into()),
             };
-            let result = client.update_user("2000", &patch)?;
+            let result = client.update_user("2000", &patch, false)?;
             assert_eq!(result.row_affected, 1);
             let updated = client.get_user("2000")?;
             assert_eq!(updated.comment, "updated");
             assert_eq!(Some(updated.labels), patch.labels);
 
             patch.labels = Some(json!({"profile": {"obsolete": null, "new": "value"}}));
-            client.update_user_with_merge_labels("2000", &patch, true)?;
+            client.update_user("2000", &patch, true)?;
             assert_eq!(
                 client.get_user("2000")?.labels,
                 json!({"profile": {"keep": "yes", "new": "value"}})
@@ -892,14 +870,14 @@ pub mod blocking {
                 comment: Some("updated".into()),
                 ..Default::default()
             };
-            let result = client.update_item("2000", &patch)?;
+            let result = client.update_item("2000", &patch, false)?;
             assert_eq!(result.row_affected, 1);
             let updated = client.get_item("2000")?;
             assert_eq!(updated.comment, "updated");
             assert_eq!(Some(updated.labels), patch.labels);
 
             patch.labels = Some(json!({"profile": {"obsolete": null, "new": "value"}}));
-            client.update_item_with_merge_labels("2000", &patch, true)?;
+            client.update_item("2000", &patch, true)?;
             assert_eq!(
                 client.get_item("2000")?.labels,
                 json!({"profile": {"keep": "yes", "new": "value"}})
