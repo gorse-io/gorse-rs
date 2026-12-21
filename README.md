@@ -53,6 +53,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "vuejs:vue".into(),
         value: 1.0,
+        labels: json!({"device": "smartphone"}),
         timestamp: "2022-11-20T13:55:27Z".into(),
     },
     Feedback {
@@ -60,6 +61,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "d3:d3".into(),
         value: 1.0,
+        labels: json!(null),
         timestamp: "2022-11-21T13:55:27Z".into(),
     },
     Feedback {
@@ -67,6 +69,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "dogfalo:materialize".into(),
         value: 1.0,
+        labels: json!(null),
         timestamp: "2022-11-22T13:55:27Z".into(),
     },
 ];
@@ -124,6 +127,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "vuejs:vue".into(),
         value: 1.0,
+        labels: json!({"device": "smartphone"}),
         timestamp: "2022-11-20T13:55:27Z".into(),
     },
     Feedback {
@@ -131,6 +135,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "d3:d3".into(),
         value: 1.0,
+        labels: json!(null),
         timestamp: "2022-11-21T13:55:27Z".into(),
     },
     Feedback {
@@ -138,6 +143,7 @@ let feedback = vec![
         user_id: "bob".into(),
         item_id: "dogfalo:materialize".into(),
         value: 1.0,
+        labels: json!(null),
         timestamp: "2022-11-22T13:55:27Z".into(),
     },
 ];

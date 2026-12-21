@@ -50,6 +50,8 @@ pub struct Feedback {
     pub item_id: String,
     #[serde(rename = "Value")]
     pub value: f64,
+    #[serde(rename = "Labels", default)]
+    pub labels: Value,
     #[serde(rename = "Timestamp")]
     pub timestamp: String,
 }
@@ -391,6 +393,7 @@ mod tests {
                 user_id: "2000".into(),
                 item_id: "1".into(),
                 value: 1.0,
+                labels: json!(null),
                 timestamp: "2022-11-20T13:55:27Z".into(),
             },
             Feedback {
@@ -398,6 +401,7 @@ mod tests {
                 user_id: "2000".into(),
                 item_id: "1060".into(),
                 value: 2.0,
+                labels: json!({"device": "smartphone"}),
                 timestamp: "2022-11-20T13:55:27Z".into(),
             },
             Feedback {
@@ -405,6 +409,7 @@ mod tests {
                 user_id: "2000".into(),
                 item_id: "11".into(),
                 value: 3.0,
+                labels: json!(null),
                 timestamp: "2022-11-20T13:55:27Z".into(),
             },
         ];
@@ -760,6 +765,7 @@ pub mod blocking {
                     user_id: "2000".into(),
                     item_id: "1".into(),
                     value: 1.0,
+                    labels: json!(null),
                     timestamp: "2022-11-20T13:55:27Z".into(),
                 },
                 Feedback {
@@ -767,6 +773,7 @@ pub mod blocking {
                     user_id: "2000".into(),
                     item_id: "1060".into(),
                     value: 2.0,
+                    labels: json!({"device": "smartphone"}),
                     timestamp: "2022-11-20T13:55:27Z".into(),
                 },
                 Feedback {
@@ -774,6 +781,7 @@ pub mod blocking {
                     user_id: "2000".into(),
                     item_id: "11".into(),
                     value: 3.0,
+                    labels: json!(null),
                     timestamp: "2022-11-20T13:55:27Z".into(),
                 },
             ];
