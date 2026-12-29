@@ -94,12 +94,21 @@ pub struct Score {
     pub score: f64,
 }
 
+fn request_id(headers: &reqwest::header::HeaderMap) -> String {
+    headers
+        .get("X-Request-ID")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default()
+        .to_owned()
+}
+
 #[derive(Error, Debug)]
 pub enum Error {
     #[error("API error: {status_code}: {message}")]
     Api {
         status_code: StatusCode,
         message: String,
+        request_id: String,
     },
     #[error(transparent)]
     Reqwest(#[from] reqwest::Error),
@@ -354,6 +363,7 @@ impl Gorse {
         } else {
             Err(Error::Api {
                 status_code: response.status(),
+                request_id: request_id(response.headers()),
                 message: response.text().await?,
             })
         }
@@ -407,7 +417,12 @@ mod tests {
         assert_eq!(r.row_affected, 1);
         match client.get_user("2000").await {
             Ok(_) => panic!("Expected error"),
-            Err(Error::Api { status_code, .. }) => {
+            Err(Error::Api {
+                status_code,
+                request_id,
+                ..
+            }) => {
+                assert!(!request_id.is_empty());
                 assert_eq!(status_code, StatusCode::NOT_FOUND);
             }
             Err(e) => panic!("Expected API error, got {:?}", e),
@@ -460,7 +475,12 @@ mod tests {
         assert_eq!(r.row_affected, 1);
         match client.get_item("2000").await {
             Ok(_) => panic!("Expected error"),
-            Err(Error::Api { status_code, .. }) => {
+            Err(Error::Api {
+                status_code,
+                request_id,
+                ..
+            }) => {
+                assert!(!request_id.is_empty());
                 assert_eq!(status_code, StatusCode::NOT_FOUND);
             }
             Err(e) => panic!("Expected API error, got {:?}", e),
@@ -785,6 +805,7 @@ pub mod blocking {
             } else {
                 Err(Error::Api {
                     status_code: response.status(),
+                    request_id: super::request_id(response.headers()),
                     message: response.text()?,
                 })
             }
@@ -838,7 +859,12 @@ pub mod blocking {
             assert_eq!(r.row_affected, 1);
             match client.get_user("2000") {
                 Ok(_) => panic!("Expected error"),
-                Err(Error::Api { status_code, .. }) => {
+                Err(Error::Api {
+                    status_code,
+                    request_id,
+                    ..
+                }) => {
+                    assert!(!request_id.is_empty());
                     assert_eq!(status_code, StatusCode::NOT_FOUND);
                 }
                 Err(e) => panic!("Expected API error, got {:?}", e),
@@ -891,7 +917,12 @@ pub mod blocking {
             assert_eq!(r.row_affected, 1);
             match client.get_item("2000") {
                 Ok(_) => panic!("Expected error"),
-                Err(Error::Api { status_code, .. }) => {
+                Err(Error::Api {
+                    status_code,
+                    request_id,
+                    ..
+                }) => {
+                    assert!(!request_id.is_empty());
                     assert_eq!(status_code, StatusCode::NOT_FOUND);
                 }
                 Err(e) => panic!("Expected API error, got {:?}", e),
